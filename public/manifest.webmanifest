@@ -1,0 +1,19 @@
+{
+  "name": "SoundAlert — ระบบควบคุมเสียงและ SD Card",
+  "short_name": "SoundAlert",
+  "description": "ควบคุมเครื่องวัดเสียงและจัดการไฟล์เสียงลง SD Card ของ ESP32 ใช้งานง่าย",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F8F8F6",
+  "theme_color": "#EA580C",
+  "lang": "th",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #f8f8f6;
+  --color-surface: #ffffff;
+  --color-line: #e7e7e4;
+  --color-ink: #171717;
+  --color-ink-secondary: #52525b;
+  --color-ink-muted: #71717a;
+  --color-brand: #ea580c;
+  --color-brand-hover: #c2410c;
+  --color-brand-soft: #fff7ed;
+  --color-brand-border: #fed7aa;
+
+  --font-sans: "Anuphan", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Anuphan", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: light;
+  background-color: #f8f8f6;
+  color: #171717;
+  font-family: var(--font-sans);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #f8f8f6;
+}
+
+/* Premium White Card */
+.ui-card {
+  background: #ffffff;
+  border: 1px solid #e7e7e4;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 2px rgba(23, 23, 23, 0.04), 0 8px 24px -16px rgba(23, 23, 23, 0.08);
+}
+
+/* Crisp Orange Range Slider */
+input[type="range"].orange-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 9999px;
+  background: #e7e7e4;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].orange-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #ea580c;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+  cursor: grab;
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type="range"].orange-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.08);
+  background: #fff7ed;
+}
+
+input[type="range"].orange-slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 3px solid #ea580c;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.28);
+  cursor: grab;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes gentle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.animate-gentle-pulse {
+  animation: gentle-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes toast-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-toast-pop {
+  animation: toast-pop 0.2s ease-out forwards;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4f4f2;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a1a1aa;
+}
