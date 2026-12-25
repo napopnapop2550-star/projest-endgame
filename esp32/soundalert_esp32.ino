@@ -23,7 +23,7 @@ const char* WIFI_SSID     = "YOUR_WIFI_SSID";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
 
 const char* MQTT_HOST = "mqtt.pichyy.qzz.io";
-const int   MQTT_PORT = 8883; // หรือเปลี่ยนตามพอร์ต TCP/TLS ของ broker
+const int   MQTT_PORT = 1883; // หรือเปลี่ยนตามพอร์ต TCP/TLS ของ broker
 const char* MQTT_USER = "68319090012";
 const char* MQTT_PASS = "22/06/2550";
 const char* TOPIC_PREFIX = "project/68319090012";
@@ -117,13 +117,15 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
         if (SD.exists(path.c_str())) SD.remove(path.c_str());
       }
     } else if (action && strcmp(action, "play") == 0) {
-      const char* filename = doc["filename"];
-      if (filename) {
-        Serial.printf("PLAY FROM SD: /soundalert/%s\n", filename);
-      }
+  const char* filename = doc["filename"];
+  if (filename) {
+    String path = String("/soundalert/") + filename;
+    if (SD.exists(path.c_str())) {
+      audio.connecttoFS(SD, path.c_str());
     }
   }
 }
+
 
 void reconnectMqtt() {
   while (!mqtt.connected()) {
@@ -143,31 +145,31 @@ void setup() {
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   while (WiFi.status() != WL_CONNECTED) delay(500);
 
-  net.setInsecure(); // Replace with HiveMQ Root CA in production
+  
   mqtt.setServer(MQTT_HOST, MQTT_PORT);
   mqtt.setBufferSize(1024);
   mqtt.setCallback(onMqttMessage);
+  audio.setPinout(I2S_BCLK, I2S_LRC, I2S_DOUT);
+  audio.setVolume(18);
 }
 
 void loop() {
   if (!mqtt.connected()) reconnectMqtt();
   mqtt.loop();
 
-  if (millis() - lastTelemetryMs > 1000) {
-    lastTelemetryMs = millis();
-    int raw = analogRead(SOUND_SENSOR_PIN);
-    float db = map(raw, 0, 4095, 35, 95); // Calibrate with real SPL meter
-
-    StaticJsonDocument<256> doc;
-    doc["db"] = db;
-    doc["rssi"] = WiFi.RSSI();
-    doc["uptime"] = millis() / 1000;
-    doc["ip"] = WiFi.localIP().toString();
-    doc["sd_total_mb"] = (float)(SD.totalBytes() / (1024.0 * 1024.0));
-    doc["sd_used_mb"] = (float)(SD.usedBytes() / (1024.0 * 1024.0));
-
-    char buf[256];
-    serializeJson(doc, buf);
-    mqtt.publish((String(TOPIC_PREFIX) + "/sensor").c_str(), buf);
+  if (systemArmed && db >= thresholdDb && !audio.isRunning() && millis() - lastAlertMs > 10000) {
+  lastAlertMs = millis();
+  if (primaryAudioFile.length() > 0) {
+    String path = String("/soundalert/") + primaryAudioFile;
+    if (SD.exists(path.c_str())) audio.connecttoFS(SD, path.c_str());
   }
+  StaticJsonDocument<256> alertDoc;
+  alertDoc["peak_db"] = db;
+  alertDoc["threshold_db"] = thresholdDb;
+  alertDoc["preset_id"] = activePresetId;
+  alertDoc["filename"] = primaryAudioFile;
+  char alertBuf[256];
+  serializeJson(alertDoc, alertBuf);
+  mqtt.publish((String(TOPIC_PREFIX) + "/alert").c_str(), alertBuf);
 }
+

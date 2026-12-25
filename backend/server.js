@@ -60,7 +60,20 @@ async function initDatabase() {
       )
     `);
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS situation_presets (
+      CREATE TABLE IF NOT EXISTS situation_presets (PORT=3001
+PUBLIC_BASE_URL=http://<IP-เครื่องที่รัน-Backend>:3001
+
+MYSQL_HOST=db.pichyy.qzz.io
+MYSQL_PORT=3306
+MYSQL_USER=u_68319090012
+MYSQL_PASSWORD=ABNjniZTVsydTnyb
+MYSQL_DATABASE=db_68319090012
+
+MQTT_URL=mqtt://mqtt.pichyy.qzz.io:1883
+MQTT_USERNAME=68319090012
+MQTT_PASSWORD=22/06/2550
+MQTT_TOPIC_PREFIX=project/68319090012
+
         id VARCHAR(32) PRIMARY KEY,
         name VARCHAR(120) NOT NULL,
         subtitle VARCHAR(120) NOT NULL,
@@ -263,12 +276,39 @@ app.delete('/api/audio/:id', async (req, res) => {
         );
       }
     }
+
+    app.patch('/api/audio/:id/primary', async (req, res) => {
+  try {
+    await pool.query('UPDATE audio_files SET is_primary = 0');
+    await pool.query('UPDATE audio_files SET is_primary = 1 WHERE id = ?', [req.params.id]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
     await pool.query('DELETE FROM audio_files WHERE id = ?', [req.params.id]);
     res.json({ deleted: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
+app.get('/api/settings', async (_req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT armed, active_preset_id AS activePresetId, threshold_db AS thresholdDb FROM system_settings WHERE id = 1'
+    );
+    const row = rows[0] || { armed: 1, activePresetId: 'library', thresholdDb: 60 };
+    res.json({
+      armed: Boolean(row.armed),
+      activePresetId: row.activePresetId,
+      thresholdDb: Number(row.thresholdDb),
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 
 app.post('/api/settings', async (req, res) => {
   try {

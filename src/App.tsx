@@ -123,11 +123,25 @@ export function App() {
         if (!cancelled && Array.isArray(rows)) setAlertLogs(rows);
       })
       .catch(() => undefined);
+    fetch(`${base.replace(/\/+$/, '')}/api/settings`)
+      .then((r) => r.json())
+      .then((s) => {
+        if (cancelled) return;
+        if (typeof s.armed === 'boolean') setArmed(s.armed);
+        if (s.activePresetId) setActivePresetId(s.activePresetId);
+        if (typeof s.thresholdDb === 'number') {
+          setSavedThresholdDb(s.thresholdDb);
+          setDraftThresholdDb(s.thresholdDb);
+        }
+      })
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;
     };
   }, [config.apiBaseUrl, pushToast]);
+
+
 
   // Connect to HiveMQ Cloud MQTT (Live data only — no simulation)
   useEffect(() => {
