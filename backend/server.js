@@ -60,20 +60,7 @@ async function initDatabase() {
       )
     `);
     await pool.query(`
-      CREATE TABLE IF NOT EXISTS situation_presets (PORT=3001
-PUBLIC_BASE_URL=http://<IP-เครื่องที่รัน-Backend>:3001
-
-MYSQL_HOST=db.pichyy.qzz.io
-MYSQL_PORT=3306
-MYSQL_USER=u_68319090012
-MYSQL_PASSWORD=ABNjniZTVsydTnyb
-MYSQL_DATABASE=db_68319090012
-
-MQTT_URL=mqtt://mqtt.pichyy.qzz.io:1883
-MQTT_USERNAME=68319090012
-MQTT_PASSWORD=22/06/2550
-MQTT_TOPIC_PREFIX=project/68319090012
-
+      CREATE TABLE IF NOT EXISTS situation_presets (
         id VARCHAR(32) PRIMARY KEY,
         name VARCHAR(120) NOT NULL,
         subtitle VARCHAR(120) NOT NULL,
@@ -112,7 +99,7 @@ MQTT_TOPIC_PREFIX=project/68319090012
 
 initDatabase();
 
-// Optional HiveMQ Cloud MQTT Publisher
+// MQTT Publisher / Subscriber
 let mqttClient = null;
 if (process.env.MQTT_URL && !process.env.MQTT_URL.includes('YOUR_CLUSTER')) {
   mqttClient = mqtt.connect(process.env.MQTT_URL, {
@@ -120,7 +107,7 @@ if (process.env.MQTT_URL && !process.env.MQTT_URL.includes('YOUR_CLUSTER')) {
     password: process.env.MQTT_PASSWORD || undefined,
   });
   mqttClient.on('connect', () => {
-    console.log('[MQTT] Connected to HiveMQ Cloud');
+    console.log('[MQTT] Connected to Broker');
     mqttClient.subscribe(`${TOPIC_PREFIX}/sd_status`);
     mqttClient.subscribe(`${TOPIC_PREFIX}/alert`);
   });
@@ -152,7 +139,7 @@ if (process.env.MQTT_URL && !process.env.MQTT_URL.includes('YOUR_CLUSTER')) {
   });
 }
 
-// Multer storage for .mp3 / .wav
+// Multer storage for .mp3 / .wav (10 MB limit)
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, uploadDir),
   filename: (_req, file, cb) => {
@@ -277,7 +264,14 @@ app.delete('/api/audio/:id', async (req, res) => {
       }
     }
 
-    app.patch('/api/audio/:id/primary', async (req, res) => {
+    await pool.query('DELETE FROM audio_files WHERE id = ?', [req.params.id]);
+    res.json({ deleted: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.patch('/api/audio/:id/primary', async (req, res) => {
   try {
     await pool.query('UPDATE audio_files SET is_primary = 0');
     await pool.query('UPDATE audio_files SET is_primary = 1 WHERE id = ?', [req.params.id]);
@@ -287,12 +281,6 @@ app.delete('/api/audio/:id', async (req, res) => {
   }
 });
 
-    await pool.query('DELETE FROM audio_files WHERE id = ?', [req.params.id]);
-    res.json({ deleted: true });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
 app.get('/api/settings', async (_req, res) => {
   try {
     const [rows] = await pool.query(
@@ -308,7 +296,6 @@ app.get('/api/settings', async (_req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
-
 
 app.post('/api/settings', async (req, res) => {
   try {
