@@ -8,7 +8,6 @@ import type {
   AcousticStatus,
   AlertLogItem,
   AudioFileItem,
-  ConnectionConfig,
   DeviceTelemetry,
   MqttStatus,
   PresetId,
@@ -29,24 +28,18 @@ import { TopTelemetryBar } from './components/TopTelemetryBar';
 import { LiveAcousticMonitor } from './components/LiveAcousticMonitor';
 import { AudioSdManager } from './components/AudioSdManager';
 import { AlertEventLogs } from './components/AlertEventLogs';
-import { ConnectionModal } from './components/ConnectionModal';
 import { ToastStack } from './components/ToastStack';
 
 export function App() {
-  const [config, setConfig] = useState<ConnectionConfig>(() => {
-    try {
-      const saved = localStorage.getItem('soundalert_config_v3');
-      if (saved) {
-        return {
-          ...DEFAULT_CONNECTION_CONFIG,
-          ...(JSON.parse(saved) as Partial<ConnectionConfig>),
-        };
-      }
-    } catch {
-      // ignore
-    }
-    return DEFAULT_CONNECTION_CONFIG;
-  });
+  const config = useMemo(
+    () => ({
+      ...DEFAULT_CONNECTION_CONFIG,
+      mqttBrokerUrl: import.meta.env.DEV
+        ? 'ws://localhost:5173/mqtt'
+        : DEFAULT_CONNECTION_CONFIG.mqttBrokerUrl,
+    }),
+    []
+  );
 
   const [mqttStatus, setMqttStatus] = useState<MqttStatus>('unconfigured');
   const [armed, setArmed] = useState(true);
@@ -59,7 +52,6 @@ export function App() {
   const [samples, setSamples] = useState<number[]>([]);
   const [audioFiles, setAudioFiles] = useState<AudioFileItem[]>([]);
   const [alertLogs, setAlertLogs] = useState<AlertLogItem[]>([]);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
 
   const [syncState, setSyncState] = useState<SyncProgressState>({
@@ -398,7 +390,6 @@ export function App() {
         'ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์อัปโหลด',
         'กดปุ่ม "ตั้งค่า" แล้วใส่ลิงก์ Backend API ก่อนอัปโหลดไฟล์จริงนะครับ'
       );
-      setSettingsOpen(true);
       return;
     }
 
@@ -504,16 +495,6 @@ export function App() {
     pushToast('warning', 'ลบไฟล์เสียงออกแล้ว', file.filename);
   };
 
-  const handleSaveConfig = (next: ConnectionConfig) => {
-    setConfig(next);
-    try {
-      localStorage.setItem('soundalert_config_v3', JSON.stringify(next));
-    } catch {
-      // ignore
-    }
-    pushToast('success', 'บันทึกการตั้งค่าแล้ว กำลังเชื่อมต่อ...');
-  };
-
   return (
     <div className="min-h-screen flex flex-col">
       <TopTelemetryBar
@@ -521,7 +502,6 @@ export function App() {
         telemetry={telemetry}
         armed={armed}
         onToggleArmed={handleToggleArmed}
-        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       <main className="flex-1 mx-auto w-full max-w-[1280px] px-4 sm:px-6 py-6 sm:py-8 space-y-6">
@@ -544,20 +524,17 @@ export function App() {
             setTelemetry((prev) => ({ ...prev, peakDb: prev.currentDb }));
             pushToast('info', 'ล้างค่าสูงสุดแล้ว');
           }}
-          onOpenSettings={() => setSettingsOpen(true)}
         />
 
         <AudioSdManager
           audioFiles={audioFiles}
           presets={presets}
           syncState={syncState}
-          hasBackendUrl={Boolean(config.apiBaseUrl.trim())}
           onUploadAndSync={handleUploadAndSync}
           onSetPrimary={handleSetPrimary}
           onPlayOnEsp32={(file) => handleManualBroadcast(file.id)}
           onResyncFile={handleResyncFile}
           onDeleteFile={handleDeleteFile}
-          onOpenSettings={() => setSettingsOpen(true)}
         />
 
         <AlertEventLogs logs={alertLogs} presets={presets} />
@@ -566,13 +543,6 @@ export function App() {
       <footer className="py-5 px-4 sm:px-6 text-center text-xs text-[#71717A] border-t border-[#E7E7E4] bg-white">
         SoundAlert · แสดงเฉพาะข้อมูลจริงจาก ESP32, HiveMQ Cloud MQTT และเซิร์ฟเวอร์ของคุณเท่านั้น
       </footer>
-
-      <ConnectionModal
-        open={settingsOpen}
-        config={config}
-        onClose={() => setSettingsOpen(false)}
-        onSave={handleSaveConfig}
-      />
 
       <ToastStack
         toasts={toasts}

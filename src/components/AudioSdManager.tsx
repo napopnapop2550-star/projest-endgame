@@ -1,6 +1,5 @@
 import { useRef, useState, type DragEvent } from 'react';
 import {
-  AlertCircle,
   CheckCircle2,
   FileAudio,
   FolderOpen,
@@ -24,13 +23,11 @@ interface AudioSdManagerProps {
   audioFiles: AudioFileItem[];
   presets: SituationPreset[];
   syncState: SyncProgressState;
-  hasBackendUrl: boolean;
   onUploadAndSync: (file: File, title: string, boundPresetId: PresetId | 'all') => void;
   onSetPrimary: (fileId: string) => void;
   onPlayOnEsp32: (file: AudioFileItem) => void;
   onResyncFile: (file: AudioFileItem) => void;
   onDeleteFile: (file: AudioFileItem) => void;
-  onOpenSettings: () => void;
 }
 
 const SYNC_STEPS = [
@@ -60,13 +57,11 @@ export function AudioSdManager({
   audioFiles,
   presets,
   syncState,
-  hasBackendUrl,
   onUploadAndSync,
   onSetPrimary,
   onPlayOnEsp32,
   onResyncFile,
   onDeleteFile,
-  onOpenSettings,
 }: AudioSdManagerProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
@@ -146,16 +141,6 @@ export function AudioSdManager({
           </h2>
         </div>
 
-        {!hasBackendUrl && (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] text-xs font-semibold cursor-pointer hover:bg-[#FEF3C7]"
-          >
-            <AlertCircle className="h-3.5 w-3.5" />
-            ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์อัปโหลด
-          </button>
-        )}
       </div>
 
       {/* Upload Grid */}

@@ -4,7 +4,6 @@ import {
   GraduationCap,
   RotateCcw,
   Save,
-  Settings,
   Users,
   Volume2,
 } from 'lucide-react';
@@ -33,7 +32,6 @@ interface LiveAcousticMonitorProps {
   onSelectPreset: (preset: SituationPreset) => void;
   onManualBroadcast: (audioFileId?: string) => void;
   onResetPeak: () => void;
-  onOpenSettings: () => void;
 }
 
 const PRESET_ICONS: Record<PresetId, typeof BookOpen> = {
@@ -113,7 +111,6 @@ export function LiveAcousticMonitor({
   onSelectPreset,
   onManualBroadcast,
   onResetPeak,
-  onOpenSettings,
 }: LiveAcousticMonitorProps) {
   const meta = STATUS_META[status];
   const isDirty = draftThresholdDb !== savedThresholdDb;
@@ -141,16 +138,6 @@ export function LiveAcousticMonitor({
           </h2>
         </div>
 
-        {!telemetry.esp32Online && (
-          <button
-            type="button"
-            onClick={onOpenSettings}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#EA580C] text-white text-sm font-semibold hover:bg-[#C2410C] transition-colors cursor-pointer"
-          >
-            <Settings className="h-4 w-4" />
-            ตั้งค่าเชื่อมเครื่องวัดเสียง
-          </button>
-        )}
       </div>
 
       {/* Big Readout + Waveform */}

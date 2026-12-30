@@ -7,6 +7,13 @@ export default defineConfig({
   server: {
     port: 5173,
     host: true,
+    proxy: {
+      '/mqtt': {
+        target: 'wss://mqtt.pichyy.qzz.io',
+        changeOrigin: true,
+        ws: true,
+      },
+    },
   },
   build: {
     target: 'es2022',

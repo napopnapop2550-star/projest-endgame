@@ -1,4 +1,4 @@
-import { AudioLines, HardDrive, Power, Settings, Wifi, WifiOff } from 'lucide-react';
+import { AudioLines, HardDrive, Power, Wifi, WifiOff } from 'lucide-react';
 import type { DeviceTelemetry, MqttStatus } from '../types';
 
 interface TopTelemetryBarProps {
@@ -6,7 +6,6 @@ interface TopTelemetryBarProps {
   telemetry: DeviceTelemetry;
   armed: boolean;
   onToggleArmed: () => void;
-  onOpenSettings: () => void;
 }
 
 const MQTT_BADGE: Record<MqttStatus, { label: string; bg: string; text: string; dot: string }> = {
@@ -41,7 +40,6 @@ export function TopTelemetryBar({
   telemetry,
   armed,
   onToggleArmed,
-  onOpenSettings,
 }: TopTelemetryBarProps) {
   const badge = MQTT_BADGE[mqttStatus];
   const { sdCard } = telemetry;
@@ -130,15 +128,6 @@ export function TopTelemetryBar({
               <span>{armed ? 'เปิดแจ้งเตือน' : 'พักระบบ'}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onOpenSettings}
-              className="inline-flex h-[42px] items-center gap-1.5 px-3.5 rounded-xl bg-white text-[#171717] border border-[#E7E7E4] hover:border-[#EA580C] hover:text-[#EA580C] transition-colors cursor-pointer text-sm font-medium"
-              title="ตั้งค่าการเชื่อมต่อบอร์ด ESP32 และเซิร์ฟเวอร์"
-            >
-              <Settings className="h-4 w-4" />
-              <span className="hidden sm:inline">ตั้งค่า</span>
-            </button>
           </div>
         </div>
       </div>
